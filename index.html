@@ -146,7 +146,7 @@ main{position:relative;z-index:1}
 .av-gallery-arrow:active{transform:translateY(-50%) scale(.97)}
 .av-gallery-prev{left:9px}.av-gallery-next{right:9px}
 .av-gallery-info{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:14px 2px 7px;font:800 16px/1.2 'Barlow Condensed',Impact,sans-serif;letter-spacing:.15em;color:#c8e7ff;text-transform:uppercase}
-.av-gallery-info #av-gallery-count{color:#fff;font-variant-numeric:tabular-nums}
+.av-gallery-info #av-gallery-count{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
 .av-gallery-dots{display:flex;align-items:center;justify-content:center;gap:11px;padding:13px 0 15px;flex-wrap:wrap}
 .av-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.22);cursor:pointer;padding:0;transition:background .18s,transform .18s}
 .av-dot[aria-pressed="true"]{background:#e72f35;transform:scale(1.2);box-shadow:0 0 0 2px rgba(255,255,255,.28)}
@@ -780,7 +780,7 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 <button class="av-gallery-arrow av-gallery-prev" type="button" aria-label="Previous photo">&#10094;</button>
 <button class="av-gallery-arrow av-gallery-next" type="button" aria-label="Next photo">&#10095;</button>
 </div>
-<div class="av-gallery-info"><span id="av-gallery-label">PORTRAIT</span><span id="av-gallery-count" aria-live="polite" aria-atomic="true">01 / 05</span></div>
+<div class="av-gallery-info"><span id="av-gallery-count" aria-live="polite" aria-atomic="true">01 / 05</span></div>
 <div class="av-gallery-dots" role="group" aria-label="Choose a photo"><button type="button" class="av-dot" data-go="0" aria-label="Show photo 1" aria-pressed="true"></button><button type="button" class="av-dot" data-go="1" aria-label="Show photo 2" aria-pressed="false"></button><button type="button" class="av-dot" data-go="2" aria-label="Show photo 3" aria-pressed="false"></button><button type="button" class="av-dot" data-go="3" aria-label="Show photo 4" aria-pressed="false"></button><button type="button" class="av-dot" data-go="4" aria-label="Show photo 5" aria-pressed="false"></button></div>
 <div class="av-gallery-thumbs" role="group" aria-label="Photo thumbnails"><button type="button" class="av-thumb" data-go="0" aria-label="View photo 1" aria-current="true"><img alt="" loading="lazy"></button><button type="button" class="av-thumb" data-go="1" aria-label="View photo 2" aria-current="false"><img alt="" loading="lazy"></button><button type="button" class="av-thumb" data-go="2" aria-label="View photo 3" aria-current="false"><img alt="" loading="lazy"></button><button type="button" class="av-thumb" data-go="3" aria-label="View photo 4" aria-current="false"><img alt="" loading="lazy"></button><button type="button" class="av-thumb" data-go="4" aria-label="View photo 5" aria-current="false"><img alt="" loading="lazy"></button></div>
 <p class="av-gallery-help">Use the arrows, thumbnails, or swipe to browse.</p>
@@ -812,7 +812,6 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
  const slides=Array.from(root.querySelectorAll('.av-slide'));
  const dots=Array.from(root.querySelectorAll('.av-dot'));
  const thumbs=Array.from(root.querySelectorAll('.av-thumb'));
- const caption=root.querySelector('#av-gallery-label');
  const count=root.querySelector('#av-gallery-count');
  let active=0;
  thumbs.forEach((thumb,i)=>{const photo=slides[i].querySelector('img');thumb.querySelector('img').src=photo.src;});
@@ -821,7 +820,6 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
    slides.forEach((slide,i)=>{slide.hidden=(i!==active);});
    dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===active)));
    thumbs.forEach((thumb,i)=>thumb.setAttribute('aria-current',String(i===active)));
-   caption.textContent=slides[active].dataset.category.toUpperCase();
    count.textContent=String(active+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
    thumbs[active].scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest',inline:'nearest'});
  }
