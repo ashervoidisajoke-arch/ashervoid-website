@@ -705,7 +705,18 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 50%{transform:scale(1.09);text-shadow:0 0 5px #fff,0 0 13px rgba(255,255,255,.95),0 0 24px rgba(235,245,255,.7)}
 }
 @media(prefers-reduced-motion:reduce){.site-nav a[href="#video"]{animation:none}}
-</style></head>
+</style><style id="av-concept-responsive-fix">
+/* Keep the archive card and its text within narrow phone screens. */
+.av-concept-card{width:100%;min-width:0}
+.av-concept-inner{width:100%;min-width:0}
+.av-concept-inner > *{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.av-concept-play{align-self:center}
+@media(max-width:650px){
+ .av-concept-inner{aspect-ratio:auto;min-height:260px}
+ .av-concept-title{font-size:clamp(24px,6vw,36px)}
+}
+</style>
+</head>
 <body>
 <!-- Native page-entry soundtrack; loaded before the page media. -->
 <audio id="av-soundtrack" autoplay loop preload="auto" aria-label="Panic Attack background music" src="music/panic-attack.mp3"></audio>
