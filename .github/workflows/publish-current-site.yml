@@ -1,0 +1,50 @@
+name: Publish current website
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-current-site.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: current-site-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Package current site
+        shell: bash
+        run: |
+          mkdir /tmp/current-site
+          git archive HEAD | tar -x -C /tmp/current-site
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('/tmp/current-site')
+          superseded = [
+            'videos/Wiseguys_Animated_Final_Clean_Audio_4sec_Fade_In.mp4',
+            'videos/Wiseguys_Animated_Audience_Rebalanced.mp4',
+            'videos/Wiseguys_Animated_Audience_Louder.mp4',
+            'videos/Wiseguys_Animated_Volume_Raised_20261201.mp4',
+            'Burn_the_Circuit_Four_Tuners_Corrected.mp4',
+          ]
+          current = ''.join((root / name).read_text() for name in ['index.html', 'original-story.html', 'more-standup.html'])
+          for name in superseded:
+              assert name not in current, name
+              (root / name).unlink(missing_ok=True)
+          print('Deployment bytes:', sum(p.stat().st_size for p in root.rglob('*') if p.is_file()))
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/current-site
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
