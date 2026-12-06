@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml, index.html, more-standup.html, Asher_Void_Clints_Standup_Clip.mp4]
+    paths: [.github/workflows/publish-current-site.yml, index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,15 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           root = Path('/tmp/current-site')
+          # Reassemble the approved POC upload without recompressing it.
+          parts = sorted((root / 'videos').glob('poc-entrance.mp4.part*'))
+          if parts:
+              import hashlib
+              data = b''.join(p.read_bytes() for p in parts)
+              assert hashlib.sha256(data).hexdigest() == '31d5919fb1b8b3b03d4a33ef19129e577efe37a2185855d3b0fcce8aa3750169'
+              (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
+              for part in parts:
+                  part.unlink()
           superseded = [
             'videos/Wiseguys_Animated_Final_Clean_Audio_4sec_Fade_In.mp4',
             'videos/Wiseguys_Animated_Audience_Rebalanced.mp4',
