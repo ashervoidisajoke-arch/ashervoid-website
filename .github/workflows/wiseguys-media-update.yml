@@ -1,0 +1,54 @@
+name: Publish approved Wiseguys media
+on:
+  push:
+    branches: [main]
+    paths: [wiseguys-manifest.json]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: wiseguys-media-update
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Assemble and verify approved videos
+        shell: python
+        run: |
+          import json, hashlib, pathlib
+          for item in json.loads(pathlib.Path('wiseguys-manifest.json').read_text()):
+              data = b''.join(pathlib.Path(p).read_bytes() for p in item['parts'])
+              assert len(data) == item['size']
+              assert hashlib.sha256(data).hexdigest() == item['sha256']
+              p = pathlib.Path(item['path'])
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for src, dst in json.loads(pathlib.Path('wiseguys-texts.json').read_text()).items():
+              pathlib.Path(dst).write_text(pathlib.Path(src).read_text())
+      - name: Commit only final website changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm asset*.part text*.txt wiseguys-manifest.json wiseguys-texts.json .github/workflows/wiseguys-media-update.yml
+          git add index.html original-story.html captions/wiseguys-animated-en.vtt captions/original-story-with-standup-en.vtt videos/Wiseguys_Animated_Final_Clean_Audio_4sec_Fade_In.mp4 Asher_Void_Story_With_Standup_CC_Web.mp4
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" -p "$GITHUB_SHA" -m 'Replace animated Wiseguys with approved clean audio and pause edit')
+          git push origin "$commit:refs/heads/main"
+          mkdir /tmp/website-publish
+          git archive "$commit" | tar -x -C /tmp/website-publish
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/website-publish
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
