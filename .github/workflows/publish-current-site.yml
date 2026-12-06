@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml, index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', Asher_Void_Clints_Standup_Clip.mp4]
+    paths: [.github/workflows/publish-current-site.yml, index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +37,14 @@ jobs:
               assert hashlib.sha256(data).hexdigest() == '31d5919fb1b8b3b03d4a33ef19129e577efe37a2185855d3b0fcce8aa3750169'
               (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
               for part in parts:
+                  part.unlink()
+          captioned_parts = sorted((root / 'videos').glob('poc-captioned.mp4.part*'))
+          if captioned_parts:
+              import hashlib
+              data = b''.join(p.read_bytes() for p in captioned_parts)
+              assert hashlib.sha256(data).hexdigest() == 'a0028b8e1eb542ea213c3891757d18e7ce6a9389787a628c006b818f189ffab8'
+              (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
+              for part in captioned_parts:
                   part.unlink()
           superseded = [
             'videos/Wiseguys_Animated_Final_Clean_Audio_4sec_Fade_In.mp4',
