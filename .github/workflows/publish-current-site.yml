@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml]
+    paths: [.github/workflows/publish-current-site.yml, index.html, more-standup.html, Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
