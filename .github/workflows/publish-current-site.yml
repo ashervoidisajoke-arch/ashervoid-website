@@ -47,6 +47,8 @@ jobs:
               for part in captioned_parts:
                   part.unlink()
           superseded = [
+            'videos/Asher_Void_River_North.mp4',
+            'videos/Asher_Void_Shakespeares_Sparse_Natural_Reactions.mp4',
             'videos/Wiseguys_Animated_Final_Clean_Audio_4sec_Fade_In.mp4',
             'videos/Wiseguys_Animated_Audience_Rebalanced.mp4',
             'videos/Wiseguys_Animated_Audience_Louder.mp4',
