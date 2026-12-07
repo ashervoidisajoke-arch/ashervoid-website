@@ -62,6 +62,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/current-site
+      - name: Wait for uploaded artifact metadata
+        run: sleep 30
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
