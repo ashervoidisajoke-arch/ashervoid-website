@@ -720,13 +720,14 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 #video .video-grid.av-live-stack{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:420px;margin:20px auto 0;gap:20px}
 #video .video-grid.av-live-stack > .video-card{grid-column:1;width:100%;min-width:0;max-width:none;justify-self:stretch}
 </style><style id="av-section-song-controls">
-.av-section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 23px}
+.av-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;width:100%;margin:0 0 23px}
 .section .av-section-heading h2{margin:0;min-width:0}
-.av-section-stop-song{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #ff7278;border-radius:5px;background:#b51c27;color:#fff;cursor:pointer;font:700 11px/1.2 'DM Sans',Arial,sans-serif;letter-spacing:.02em;white-space:nowrap}
-.av-section-stop-song span{display:inline-block;animation:av-amplifier-glow 5.5s ease-in-out infinite;transform-origin:center}
-.av-section-stop-song:hover{background:#d32330}
+.av-section-stop-song{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #b7bec8;border-radius:5px;background:#626b77;color:#fff;margin-left:auto;cursor:pointer;font:700 11px/1.2 'DM Sans',Arial,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.av-section-stop-song span{display:inline-block;animation:av-section-song-glow 3.2s ease-in-out infinite;transform-origin:center;text-shadow:0 0 3px #fff,0 0 8px #ffffff99}
+.av-section-stop-song:hover{background:#7b8592}
+@keyframes av-section-song-glow{0%,100%{transform:scale(.94);text-shadow:0 0 3px #fff,0 0 7px #ffffff99}50%{transform:scale(1.22);text-shadow:0 0 5px #fff,0 0 12px #fff,0 0 22px #ffffffdd,0 0 34px #ffffff99}}
 .av-section-stop-song:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:650px){.av-section-heading{gap:8px 10px}.av-section-stop-song{min-height:28px;padding:5px 8px;font-size:10px}}
+@media(max-width:650px){.av-section-heading{gap:10px 18px}.av-section-stop-song{min-height:28px;padding:5px 8px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.av-section-stop-song span{animation:none;text-shadow:0 0 5px #ffffff99}}
 </style></head>
 <body>
