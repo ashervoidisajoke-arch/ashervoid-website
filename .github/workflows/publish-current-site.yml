@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml, index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
+    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -97,6 +97,21 @@ jobs:
           deployment_bytes = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
           print('Deployment bytes:', deployment_bytes)
           assert deployment_bytes < 1_000_000_000, 'Deployment exceeds GitHub Pages size limit'
+          PY
+      - name: Lower stand-up playback volume and repair River North audio
+        shell: bash
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 .github/scripts/quiet_standup.py /tmp/current-site
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('/tmp/current-site')
+          size = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          print('Final deployment bytes:', size)
+          assert size < 1_000_000_000
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
