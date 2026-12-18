@@ -844,7 +844,7 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 <section class="section" id="animated" aria-labelledby="animated-title"><div class="shell"><div class="av-section-heading"><h2 id="animated-title">Animated</h2><button class="av-section-stop-song" type="button" aria-label="Stop background song"><span>stop song</span></button></div><div class="section-inner"><img src="images/asher-void-approved.webp?v=cyber-top-smaller-restored" alt="Cinematic Asher and Void character showcase: blue-eyed Asher with his distant blue Hunda Type-r, and black-eyed Void with his distant black Hunda Si" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:auto;margin:0 auto;border-radius:12px"><img src="images/meet-asher-void-and-rides.webp" alt="Meet the characters: Asher, the lovable hero who cleans up Void’s messes and third-string Right Fielder for the K.C. Royals; Void, his twin brother and the world’s darkest stand-up comedian; Asher’s blue Hunda Type-r, the Millennium Falcon of our story; and Void’s tuned black Hunda Si, the TIE Advanced x1 of our story." width="1024" height="1536" loading="lazy" style="display:block;width:100%;max-width:1024px;height:auto;margin:1.5rem auto;border-radius:12px"><div class="av-concert-video" style="margin:1.5rem auto;max-width:1280px"><video id="av-burn-video" poster="images/burn-the-circuit-poster.webp?v=kpop-cyber" preload="none" playsinline controls style="display:block;width:100%;height:auto;border-radius:12px" aria-label="Burn the Circuit concert slideshow"><source src="Burn_the_Circuit_Louder_Music.mp4?v=20261205-louder-music" type="video/mp4"></video><button class="button red" id="av-burn-play" type="button" style="display:block;margin:1rem auto">Play Burn the Circuit</button></div>
 <div class="av-bonus-video" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.75rem;width:80%;max-width:620px;margin:1.65rem auto .25rem">
   <video id="av-shut-up-video" poster="images/asher-void-shut-the-hell-up-poster.webp" preload="none" playsinline controls width="854" height="480" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Shut the Hell Up — Asher and Void"><source src="asher-void-stfu-captioned-20261217.mp4" type="video/mp4"></video>
-  <div style="min-width:0;position:relative"><video id="av-instagram-video" poster="images/asher-void-instagram-poster.jpg" preload="metadata" playsinline controls width="960" height="540" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Instagram — Asher and Void"><source src="asher-void-instagram-waterfall-cave-20261217.mp4" type="video/mp4"></video><span id="av-instagram-loading" role="status" hidden style="position:absolute;top:8px;left:8px;right:8px;padding:6px 8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;text-align:center;border-radius:4px;pointer-events:none"></span></div>
+  <div style="min-width:0;position:relative"><video id="av-instagram-video" poster="images/asher-void-instagram-poster.jpg" preload="metadata" playsinline controls width="960" height="540" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Instagram — Asher and Void"><source src="asher-void-instagram-cave-quiet-20261217.mp4" type="video/mp4"></video><span id="av-instagram-loading" role="status" hidden style="position:absolute;top:8px;left:8px;right:8px;padding:6px 8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;text-align:center;border-radius:4px;pointer-events:none"></span></div>
 </div>
 <script>
 (function(){
@@ -872,8 +872,8 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
   var source=video.querySelector('source');
   var near=!('IntersectionObserver' in window), directFailed=false;
   var loading=false, useBlob=false, wantPlay=false, blobURL=null;
-  var raw='https://raw.githubusercontent.com/ashervoidisajoke-arch/ashervoid-website/3cd3dd88de22a5a4a34ab75e59f800fbe281ecb4/videos/asher-void-instagram.mp4.part';
-  var sizes=[4194304,4194304,4194304,4194304,4194304,2454517];
+  var raw='https://raw.githubusercontent.com/ashervoidisajoke-arch/ashervoid-website/main/videos/asher-void-instagram-cave-quiet.mp4.part';
+  var sizes=[4194304,4194304,4194304,4194304,4194304,1810020];
   function notice(message){status.textContent=message;status.hidden=!message;}
   function fallback(){
     if(loading||useBlob)return;
@@ -888,7 +888,7 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
       });
     })).then(function(parts){
       var blob=new Blob(parts,{type:'video/mp4'});
-      if(blob.size!==23426037)throw new Error('Incomplete video');
+      if(blob.size!==22781540)throw new Error('Incomplete video');
       blobURL=URL.createObjectURL(blob);
       useBlob=true;loading=false;video.src=blobURL;video.load();
     }).catch(function(){
