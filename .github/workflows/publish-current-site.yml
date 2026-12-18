@@ -53,7 +53,7 @@ jobs:
               assert len(instagram_parts) == 6, 'Incomplete Instagram short upload'
               data = b''.join(p.read_bytes() for p in instagram_parts)
               assert hashlib.sha256(data).hexdigest() == 'cb39bfde07c438ea33b79efbe8c9fc8a35f209c0ce0a53263cde8304e98c541a'
-              (root / 'videos' / 'asher-void-instagram.mp4').write_bytes(data)
+              (root / 'asher-void-instagram-waterfall-cave-20261217.mp4').write_bytes(data)
               for part in instagram_parts:
                   part.unlink()
           superseded = [
