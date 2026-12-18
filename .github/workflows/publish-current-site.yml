@@ -54,6 +54,7 @@ jobs:
               data = b''.join(p.read_bytes() for p in instagram_parts)
               assert hashlib.sha256(data).hexdigest() == 'cb39bfde07c438ea33b79efbe8c9fc8a35f209c0ce0a53263cde8304e98c541a'
               (root / 'asher-void-instagram-waterfall-cave-20261217.mp4').write_bytes(data)
+              (root / 'videos' / 'asher-void-instagram.mp4').write_bytes(data)
               for part in instagram_parts:
                   part.unlink()
           superseded = [
@@ -69,7 +70,33 @@ jobs:
           for name in superseded:
               assert name not in current, name
               (root / name).unlink(missing_ok=True)
-          print('Deployment bytes:', sum(p.stat().st_size for p in root.rglob('*') if p.is_file()))
+          # These archived animation drafts remain in GitHub, but are not linked
+          # by any published page. Leave them out of the deployment to stay below
+          # the GitHub Pages published-site size limit; never remove source assets.
+          import html
+          from urllib.parse import unquote
+          legacy_drafts = [
+              'void-wiseguys-royals-felons-today-20261124.mp4',
+              'Void_Wiseguys_Final_Opening.mp4',
+              'Void_Wiseguys_Younger_Characters_Opening.mp4',
+              'Void_Wiseguys_Six_New_Stills_Under25MB (1).mp4',
+              'Void_Wiseguys_Sharper_Animation.mp4',
+              'Void_Wiseguys_Male_Void_Corrected.mp4',
+              'Void_Wiseguys_Car_Corrected_Web.mp4',
+              'Void_Wiseguys_Final_Cutaways.mp4',
+          ]
+          page_sources = '\n'.join(
+              html.unescape(unquote(f.read_text(errors='replace')))
+              for f in root.rglob('*')
+              if f.is_file() and f.suffix.lower() in {'.html', '.html.', '.css', '.js', '.xml', '.md', '.json'}
+          )
+          for name in legacy_drafts:
+              assert name not in page_sources, f'Archive draft is referenced: {name}'
+              (root / name).unlink(missing_ok=True)
+          assert (root / 'asher-void-instagram-waterfall-cave-20261217.mp4').is_file()
+          deployment_bytes = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          print('Deployment bytes:', deployment_bytes)
+          assert deployment_bytes < 1_000_000_000, 'Deployment exceeds GitHub Pages size limit'
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
