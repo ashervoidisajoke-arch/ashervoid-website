@@ -52,8 +52,8 @@ jobs:
               import hashlib
               assert len(instagram_parts) == 6, 'Incomplete Instagram short upload'
               data = b''.join(p.read_bytes() for p in instagram_parts)
-              assert hashlib.sha256(data).hexdigest() == 'c812a487bfc7eb012c591ca628bc163ff486a6907202de03ef4cc9150cf22484'
-              (root / 'asher-void-instagram-quiet-cave-20261218.mp4').write_bytes(data)
+              assert hashlib.sha256(data).hexdigest() == '4d6a096ffdb3122c1067077a27a46738bcf1aa821a87fc5eb07a027e16916c75'
+              (root / 'asher-void-instagram-hand-water-20261218.mp4').write_bytes(data)
               (root / 'videos' / 'asher-void-instagram.mp4').write_bytes(data)
               for part in instagram_parts:
                   part.unlink()
@@ -93,7 +93,7 @@ jobs:
           for name in legacy_drafts:
               assert name not in page_sources, f'Archive draft is referenced: {name}'
               (root / name).unlink(missing_ok=True)
-          assert (root / 'asher-void-instagram-quiet-cave-20261218.mp4').is_file()
+          assert (root / 'asher-void-instagram-hand-water-20261218.mp4').is_file()
           deployment_bytes = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
           print('Deployment bytes:', deployment_bytes)
           assert deployment_bytes < 1_000_000_000, 'Deployment exceeds GitHub Pages size limit'
