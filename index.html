@@ -849,10 +849,11 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 <div class="av-bonus-video" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.75rem;width:80%;max-width:620px;margin:1.65rem auto .25rem">
   <video id="av-shut-up-video" poster="images/asher-void-shut-the-hell-up-poster.webp" preload="none" playsinline controls width="854" height="480" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Shut the Hell Up — Asher and Void"><source src="asher-void-stfu-captioned-20261217.mp4" type="video/mp4"></video>
   <div style="min-width:0;position:relative"><video id="av-instagram-video" poster="images/asher-void-instagram-poster.jpg" preload="metadata" playsinline controls width="960" height="540" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Instagram — Asher and Void"><source src="asher-void-instagram-hand-water-final-20261218.mp4" type="video/mp4"></video><span id="av-instagram-loading" role="status" hidden style="position:absolute;top:8px;left:8px;right:8px;padding:6px 8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;text-align:center;border-radius:4px;pointer-events:none"></span></div>
+  <video id="av-woke-video" poster="images/asher-void-woke-poster.jpg" preload="none" playsinline controls width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px;grid-column:1/-1;justify-self:center;max-width:304px" aria-label="WOKE — Asher and Void"><source src="videos/asher-void-woke-20261220.mp4" type="video/mp4"></video>
 </div>
 <script>
 (function(){
-  var bonuses=Array.from(document.querySelectorAll('#av-burn-live-poc,#av-shut-up-video,#av-instagram-video'));
+  var bonuses=Array.from(document.querySelectorAll('#av-burn-live-poc,#av-shut-up-video,#av-instagram-video,#av-woke-video'));
   if(!bonuses.length)return;
   document.addEventListener('play',function(event){
     if(bonuses.includes(event.target)){
