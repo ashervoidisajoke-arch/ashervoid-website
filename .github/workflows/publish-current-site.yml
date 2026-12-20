@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
+    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'videos/burn-the-circuit-live-poc-20261219.mp4.part*', 'images/burn-the-circuit-live-poc-poster.jpg', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,6 +57,15 @@ jobs:
               (root / 'videos' / 'asher-void-instagram.mp4').write_bytes(data)
               for part in instagram_parts:
                   part.unlink()
+          # Reassemble the original web-ready live Burn the Circuit POC.
+          live_parts = sorted((root / 'videos').glob('burn-the-circuit-live-poc-20261219.mp4.part*'))
+          assert len(live_parts) == 4, 'Incomplete live Burn the Circuit upload'
+          import hashlib
+          live_data = b''.join(p.read_bytes() for p in live_parts)
+          assert hashlib.sha256(live_data).hexdigest() == '204029f3730fc54aeb0b5bb14dac1aa9f595b0556134603b0309c5c731617e52'
+          (root / 'videos' / 'burn-the-circuit-live-poc-20261219.mp4').write_bytes(live_data)
+          for part in live_parts:
+              part.unlink()
           superseded = [
             'videos/Asher_Void_River_North.mp4',
             'videos/Asher_Void_Shakespeares_Sparse_Natural_Reactions.mp4',
