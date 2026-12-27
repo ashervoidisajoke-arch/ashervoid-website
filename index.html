@@ -879,10 +879,10 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 <h3 id="av-ghosting-feature-title">Featured Song</h3>
 <div class="av-featured-media">
 <img id="av-ghosting-feature-art" src="music/ghosting-featured.webp" alt="Ghosting artwork: Asher crying on the telephone and Void grinning in a ghost costume" width="1037" height="587" loading="lazy" decoding="async">
-<!-- Ghosting full music video; load only on Start Ghosting. -->
-<video id="av-ghosting-feature-video" poster="music/ghosting-featured.webp" data-video-src="music/asher-void-ghosting-music-video.mp4" preload="none" playsinline hidden aria-label="Ghosting music video"></video>
+<!-- Start buffering the fast-start MP4 before the visitor presses Play Ghosting. -->
+<video id="av-ghosting-feature-video" poster="music/ghosting-featured.webp" src="music/asher-void-ghosting-music-video.mp4?v=20261227-complete-faststart" data-video-src="music/asher-void-ghosting-music-video.mp4?v=20261227-complete-faststart" preload="auto" playsinline hidden aria-label="Ghosting music video"></video>
 </div>
-<button type="button" id="av-ghosting-feature-toggle" aria-pressed="false">Start Ghosting</button>
+<button type="button" id="av-ghosting-feature-toggle" aria-pressed="false">Play Ghosting</button>
 <p id="av-ghosting-feature-status" class="av-featured-status" role="status" aria-live="polite"></p>
 </div>
 <div class="av-featured-instagram" aria-labelledby="av-instagram-feature-title"><h3 id="av-instagram-feature-title">Instagram</h3>
@@ -1162,7 +1162,7 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
  function videoPlaying(){return video&&!video.paused&&!video.ended;}
  function reflect(){
   buttons.forEach(b=>{const playing=b===current&&!audio.paused&&!audio.ended;b.setAttribute('aria-pressed',String(playing));b.setAttribute('aria-label',(playing?'Pause ':'Play ')+b.dataset.title);b.querySelector('.track-play').innerHTML=playing?'Ⅱ <small>Pause</small>':'▶ <small>Play</small>';});
-  if(featured){const playing=ghostAudioPlaying()||videoPlaying();featured.setAttribute('aria-pressed',String(playing));featured.textContent=playing?'Stop Ghosting':'Start Ghosting';}
+  if(featured){const playing=ghostAudioPlaying()||videoPlaying();featured.setAttribute('aria-pressed',String(playing));featured.textContent=playing?'Stop Ghosting':'Play Ghosting';}
  }
  function stopVideo(){
   if(!video)return;
@@ -1193,10 +1193,12 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
    if(ghostAudioPlaying()){audio.pause();resetAudio();reflect();return;}
    if(video&&video.dataset.videoSrc){
     audio.pause();resetAudio();pauseOtherMedia(video);
+    // The source is already assigned and buffered. Do not reload or seek an untouched video on click.
     if(video.getAttribute('src')!==video.dataset.videoSrc)video.setAttribute('src',video.dataset.videoSrc);
-    try{video.currentTime=0;}catch(e){}
+    if(video.currentTime>0.05){try{video.currentTime=0;}catch(e){}}
     art.hidden=true;video.hidden=false;
-    try{await video.play();}catch(e){if(request===featureRequest){stopVideo();status.textContent='Unable to play Ghosting. Please try again.';}}
+    if(video.readyState<2)status.textContent='Starting Ghosting…';
+    try{const playing=video.play();reflect();await playing;if(request===featureRequest)status.textContent='';}catch(e){if(request===featureRequest){stopVideo();status.textContent='Unable to play Ghosting. Please try again.';}}
    }else{
     choose(ghostTrack);resetAudio();audio.hidden=true;pauseOtherMedia(audio);
     try{await audio.play();if(request===featureRequest)note.textContent='Now playing: Ghosting';}catch(e){if(request===featureRequest)status.textContent='Unable to play Ghosting. Please try again.';}
@@ -1204,8 +1206,14 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
    reflect();
   });
   if(video){
+   // If a data-saving browser delays its initial request, warm the existing source on intent.
+   const warm=()=>{if(video.networkState===HTMLMediaElement.NETWORK_EMPTY&&video.readyState===0)video.load();};
+   featured.addEventListener('pointerenter',warm,{passive:true});
+   featured.addEventListener('focus',warm);
    video.addEventListener('play',reflect);
-   video.addEventListener('pause',()=>{if(video.paused){video.hidden=true;art.hidden=false;}reflect();});
+   video.addEventListener('playing',()=>{status.textContent='';reflect();});
+   video.addEventListener('waiting',()=>{if(!video.paused&&!video.hidden)status.textContent='Buffering Ghosting…';});
+   video.addEventListener('pause',()=>{if(video.paused){video.hidden=true;art.hidden=false;status.textContent='';}reflect();});
    video.addEventListener('ended',stopVideo);
    video.addEventListener('error',()=>{if(video.dataset.videoSrc){stopVideo();status.textContent='Unable to load Ghosting. Please try again.';}});
   }
