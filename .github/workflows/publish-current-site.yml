@@ -102,6 +102,31 @@ jobs:
           for name in legacy_drafts:
               assert name not in page_sources, f'Archive draft is referenced: {name}'
               (root / name).unlink(missing_ok=True)
+          # Keep additional superseded video revisions in GitHub, not in the
+          # Pages artifact. Preserve any draft if a page or build script links it.
+          protected_sources = (page_sources + '\n' + '\n'.join(
+              html.unescape(unquote(f.read_text(errors='replace')))
+              for f in (root / '.github' / 'scripts').rglob('*.py')
+          )).casefold()
+          archived_revisions = [
+              'Void_Wiseguys_CURRENT_Master_Roulette_2026-11-26-1.mp4',
+              'Void_Wiseguys_Final_Balanced_Audio_Web(2).mp4',
+              'Void_Wiseguys_Six_New_Stills_Under25MB.mp4',
+              'Void_Wiseguys_Final_Balanced_Audio_Web(4).mp4',
+              'Void_Wiseguys_Final_Balanced_Audio_Web.mp4',
+              'Void_Wiseguys_Verified_221_231.mp4',
+              'videos/River_North_Censored_Captions.mp4',
+          ]
+          reclaimed = 0
+          for name in archived_revisions:
+              path = root / name
+              if Path(name).name.casefold() in protected_sources:
+                  print('Preserving referenced asset:', name)
+                  continue
+              if path.is_file():
+                  reclaimed += path.stat().st_size
+                  path.unlink()
+          print('Archived revision bytes excluded from deployment:', reclaimed)
           assert (root / 'asher-void-instagram-hand-water-final-20261218.mp4').is_file()
           deployment_bytes = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
           print('Deployment bytes:', deployment_bytes)
