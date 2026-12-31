@@ -35,7 +35,12 @@ jobs:
           python - <<'PY'
           from faster_whisper import WhisperModel
           from faster_whisper.audio import decode_audio
-          import json
+          import json, av
+          original_open = av.open
+          def compatible_open(*args, **kwargs):
+              kwargs.pop('metadata_errors', None)
+              return original_open(*args, **kwargs)
+          av.open = compatible_open
           model = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=4)
           for clip in ['ig','pilot']:
               audio = decode_audio('/tmp/'+clip+'.mp4', sampling_rate=16000)
