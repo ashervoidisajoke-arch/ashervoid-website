@@ -887,7 +887,7 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
 <p id="av-ghosting-feature-status" class="av-featured-status" role="status" aria-live="polite"></p>
 </div>
 <div class="av-featured-instagram" aria-labelledby="av-instagram-feature-title"><h3 id="av-instagram-feature-title">Instagram</h3>
-<div style="min-width:0;position:relative"><video id="av-instagram-video" poster="images/asher-void-instagram-poster.jpg" preload="metadata" playsinline controls width="960" height="540" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Instagram — Asher and Void"><source src="asher-void-instagram-hand-water-final-20261218.mp4?v=20261231-beeps-raindrops" type="video/mp4"></video><span id="av-instagram-loading" role="status" hidden style="position:absolute;top:8px;left:8px;right:8px;padding:6px 8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;text-align:center;border-radius:4px;pointer-events:none"></span></div>
+<div style="min-width:0;position:relative"><video id="av-instagram-video" poster="images/asher-void-instagram-poster.jpg" preload="metadata" playsinline controls width="960" height="540" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px" aria-label="Instagram — Asher and Void"><source src="asher-void-instagram-hand-water-final-20261218.mp4?v=20261231-profanity-censored" type="video/mp4"></video><span id="av-instagram-loading" role="status" hidden style="position:absolute;top:8px;left:8px;right:8px;padding:6px 8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;text-align:center;border-radius:4px;pointer-events:none"></span></div>
 </div>
 </div>
 </div></div></section>
@@ -927,13 +927,13 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
   var near=!('IntersectionObserver' in window), directFailed=false;
   var loading=false, useBlob=false, wantPlay=false, blobURL=null;
   var raw='https://raw.githubusercontent.com/ashervoidisajoke-arch/ashervoid-website/main/videos/asher-void-instagram-voice-forward.mp4.part';
-  var sizes=[4194304,4194304,4194304,4194304,4194304,3382522];
+  var sizes=[4194304,4194304,4194304,4194304,4194304,2148332];
   function notice(message){status.textContent=message;status.hidden=!message;}
   function fallback(){
     if(loading||useBlob)return;
     loading=true;notice('Loading Instagram…');
     Promise.all(sizes.map(function(size,i){
-      return fetch(raw+('0'+i).slice(-2)+'?v=20261231-beeps-raindrops',{mode:'cors'}).then(function(response){
+      return fetch(raw+('0'+i).slice(-2)+'?v=20261231-profanity-censored',{mode:'cors'}).then(function(response){
         if(!response.ok)throw new Error('Video download unavailable');
         return response.arrayBuffer();
       }).then(function(bytes){
@@ -942,7 +942,7 @@ html[data-av-intro="play"] .av-leaf-rain{display:block!important}
       });
     })).then(function(parts){
       var blob=new Blob(parts,{type:'video/mp4'});
-      if(blob.size!==24354042)throw new Error('Incomplete video');
+      if(blob.size!==23119852)throw new Error('Incomplete video');
       blobURL=URL.createObjectURL(blob);
       useBlob=true;loading=false;video.src=blobURL;video.load();
     }).catch(function(){
