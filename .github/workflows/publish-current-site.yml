@@ -117,6 +117,8 @@ jobs:
               'Void_Wiseguys_Final_Balanced_Audio_Web.mp4',
               'Void_Wiseguys_Verified_221_231.mp4',
               'videos/River_North_Censored_Captions.mp4',
+              'asher-void-stfu-captioned-20261217.mp4',
+              'asher-void-shut-the-hell-up.mp4',
           ]
           reclaimed = 0
           for name in archived_revisions:
