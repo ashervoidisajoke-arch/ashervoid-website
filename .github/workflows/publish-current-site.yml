@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', '.github/scripts/clean_burn_covers.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'videos/burn-the-circuit-live-poc-20261219.mp4.part*', 'images/burn-the-circuit-live-poc-poster.jpg', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
+    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', '.github/scripts/clean_burn_covers.py', '.github/scripts/sync_pilot_captions.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'videos/burn-the-circuit-live-poc-20261219.mp4.part*', 'images/burn-the-circuit-live-poc-poster.jpg', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,7 @@ jobs:
               data = b''.join(p.read_bytes() for p in parts)
               assert hashlib.sha256(data).hexdigest() == '31d5919fb1b8b3b03d4a33ef19129e577efe37a2185855d3b0fcce8aa3750169'
               (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
+              Path('/tmp/pilot-uncaptioned-source.mp4').write_bytes(data)
               for part in parts:
                   part.unlink()
           captioned_parts = sorted((root / 'videos').glob('poc-captioned.mp4.part*'))
@@ -43,8 +44,7 @@ jobs:
               import hashlib
               data = b''.join(p.read_bytes() for p in captioned_parts)
               assert hashlib.sha256(data).hexdigest() == 'a0028b8e1eb542ea213c3891757d18e7ce6a9389787a628c006b818f189ffab8'
-              # Retain the archived captioned upload in GitHub, but rebuild visible
-              # captions from the verified clean entrance master below.
+              (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
               for part in captioned_parts:
                   part.unlink()
           # Reassemble the Instagram short exactly as encoded for web playback.
@@ -140,15 +140,9 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
-          # Burn a single independently synced caption layer into the original pilot.
-          ffmpeg -hide_banner -loglevel error -y \
-            -i /tmp/current-site/Asher_Void_Story_With_Standup_CC_Web.mp4 \
-            -vf "subtitles=/tmp/current-site/captions/pilot-wiseguys-synced.srt:force_style='FontName=DejaVu Sans,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=1,Shadow=0,MarginV=10,Alignment=2'" \
-            -map 0:v:0 -map 0:a:0 -c:v libx264 -preset fast -b:v 380k -maxrate 700k -bufsize 1400k -pix_fmt yuv420p -c:a copy -movflags +faststart \
-            /tmp/current-site/pilot-synced-temp.mp4
-          mv /tmp/current-site/pilot-synced-temp.mp4 /tmp/current-site/Asher_Void_Story_With_Standup_CC_Web.mp4
           python3 .github/scripts/quiet_standup.py /tmp/current-site
           python3 .github/scripts/clean_burn_covers.py /tmp/current-site
+          python3 .github/scripts/sync_pilot_captions.py /tmp/current-site /tmp/pilot-uncaptioned-source.mp4
           python3 - <<'PY'
           from pathlib import Path
           root = Path('/tmp/current-site')
