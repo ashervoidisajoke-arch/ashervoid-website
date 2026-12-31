@@ -2,7 +2,7 @@ name: Publish current website
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', '.github/scripts/clean_burn_covers.py', '.github/scripts/sync_pilot_captions.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'videos/burn-the-circuit-live-poc-20261219.mp4.part*', 'images/burn-the-circuit-live-poc-poster.jpg', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
+    paths: [.github/workflows/publish-current-site.yml, '.github/scripts/quiet_standup.py', '.github/scripts/clean_burn_covers.py', 'videos/Wiseguys_Animated_Asher_TypeR_Cutaways.mp4', 'videos/Asher_Void_River_North_Instagram_Subtitled.mp4', 'videos/Asher_Void_Shakespeares_Quieter_Less_Room_Noise.mp4', 'Asher_Void_Story_With_Standup_CC_Web.mp4', index.html, more-standup.html, original-story.html, 'captions/**', 'videos/poc-entrance.mp4.part*', 'videos/poc-captioned.mp4.part*', 'videos/asher-void-instagram-voice-forward.mp4.part*', 'videos/burn-the-circuit-live-poc-20261219.mp4.part*', 'images/burn-the-circuit-live-poc-poster.jpg', 'images/asher-void-instagram-poster.jpg', Asher_Void_Clints_Standup_Clip.mp4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,14 +36,14 @@ jobs:
               data = b''.join(p.read_bytes() for p in parts)
               assert hashlib.sha256(data).hexdigest() == '31d5919fb1b8b3b03d4a33ef19129e577efe37a2185855d3b0fcce8aa3750169'
               (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
-              Path('/tmp/pilot-uncaptioned-source.mp4').write_bytes(data)
               for part in parts:
                   part.unlink()
           captioned_parts = sorted((root / 'videos').glob('poc-captioned.mp4.part*'))
           if captioned_parts:
+              assert len(captioned_parts) == 11, 'Incomplete synchronized pilot upload'
               import hashlib
               data = b''.join(p.read_bytes() for p in captioned_parts)
-              assert hashlib.sha256(data).hexdigest() == 'a0028b8e1eb542ea213c3891757d18e7ce6a9389787a628c006b818f189ffab8'
+              assert hashlib.sha256(data).hexdigest() == 'e5ceb205991868e459f18fd07f80c7440e52c29338eebd022455667f942e4a14'
               (root / 'Asher_Void_Story_With_Standup_CC_Web.mp4').write_bytes(data)
               for part in captioned_parts:
                   part.unlink()
@@ -142,7 +142,6 @@ jobs:
           fi
           python3 .github/scripts/quiet_standup.py /tmp/current-site
           python3 .github/scripts/clean_burn_covers.py /tmp/current-site
-          python3 .github/scripts/sync_pilot_captions.py /tmp/current-site /tmp/pilot-uncaptioned-source.mp4
           python3 - <<'PY'
           from pathlib import Path
           root = Path('/tmp/current-site')
