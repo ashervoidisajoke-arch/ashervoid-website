@@ -1,0 +1,42 @@
+name: Temporary caption timing verification
+on:
+  push:
+    branches: [caption-alignment-check-20261231]
+permissions:
+  contents: read
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            videos/asher-void-instagram-voice-forward.mp4.part00
+            videos/asher-void-instagram-voice-forward.mp4.part01
+            videos/asher-void-instagram-voice-forward.mp4.part02
+            videos/asher-void-instagram-voice-forward.mp4.part03
+            videos/asher-void-instagram-voice-forward.mp4.part04
+            videos/asher-void-instagram-voice-forward.mp4.part05
+            videos/poc-entrance.mp4.part00
+            videos/poc-entrance.mp4.part01
+          sparse-checkout-cone-mode: false
+      - name: Reassemble the existing public video audio
+        run: |
+          cat videos/asher-void-instagram-voice-forward.mp4.part* >/tmp/ig.mp4
+          cat videos/poc-entrance.mp4.part* >/tmp/pilot.mp4
+          ffmpeg -hide_banner -loglevel error -i /tmp/ig.mp4 -vn -ac 1 -ar 16000 /tmp/ig.wav
+          ffmpeg -hide_banner -loglevel error -ss 26.016 -i /tmp/pilot.mp4 -t 195.651 -vn -ac 1 -ar 16000 /tmp/pilot.wav
+      - name: Local speech alignment
+        run: |
+          python -m pip install --quiet faster-whisper
+          python - <<'PY'
+          from faster_whisper import WhisperModel
+          import json
+          model = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=4)
+          for clip in ['ig','pilot']:
+              segments, info = model.transcribe('/tmp/'+clip+'.wav', language='en', beam_size=4, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)
+              for s in segments:
+                  print('ALIGNMENT '+json.dumps({'clip':clip,'start':s.start,'end':s.end,'words':[[round(w.start,3),round(w.end,3),w.word,round(w.probability,3)] for w in s.words]}), flush=True)
+          PY
